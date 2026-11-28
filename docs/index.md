@@ -8,9 +8,8 @@ title: Vue d'ensemble du projet
 
 **Nassim Barhoumi** · Superviseur : Louis-Edouard Lafontant (DIRO, Université de Montréal)
 
-!!! success "Mise à jour du 18 novembre 2026"
-    **Pipeline WTA déployé, alertes en place et premières vérifications réalisées.**
-    Après correction de la pagination, la table `match_results` contient **environ 2,6 millions de lignes**.
+!!! success "Mise à jour du 27 novembre 2026"
+    **Pipelines WTA et ITF déployés.** La WTA contient environ **2,6 millions de lignes de résultats** après correction de pagination. La collecte ITF a commencé le **23 novembre 2026**; les premières validations et analyses sont réalisées.
 
 ## Problématique
 
@@ -47,6 +46,39 @@ Un bug de pagination tronquait l’historique sans faire échouer le job. Après
 
 La majorité des résultats concerne des **tournois ITF féminins**. Il faut filtrer pour une analyse WTA seule et éviter le double comptage avec une autre source ITF. Les résultats avant 2000 sont peu fournis et l’endpoint de statistiques de saison ne renvoie aucune donnée lors des vérifications.
 
+## Pipeline ITF
+
+L’accès à l’API est **limité aux joueurs canadiens par le contrat signé**. Le pipeline couvre les professionnels, les juniors, les seniors, le fauteuil roulant et le tennis de plage.
+
+![Pipeline ITF : API vers Python et dlt sur Cloud Run, puis sept tables BigQuery. Cloud Scheduler déclenche le traitement chaque nuit à 1 h, et Secret Manager conserve les identifiants.](assets/pipeline-itf.svg)
+
+- **Extraction :** `GetPlayerResults` pour les résultats et `GetCurrentRankings` pour les classements courants.
+- **Chargement :** le script définit les appels et les clés; dlt structure les données et exécute le chargement dans BigQuery.
+- **Exécution :** chaque nuit à **1 h (Toronto)** avec Cloud Scheduler et Cloud Run. L’image Docker est stockée dans Artifact Registry; les identifiants sont dans Secret Manager.
+
+### Résultats et classements
+
+Les résultats des **sept derniers jours** sont intégrés par **upsert** : ajout des nouveaux enregistrements et mise à jour de ceux déjà présents, selon `dedupe_key` (mode `merge` de dlt). Les matchs plus anciens restent dans la table `matches` du dataset `itf` dans BigQuery. **L’historique se construit progressivement dans cette même table.**
+
+Les classements sont une **photo du classement courant**, ou snapshot. La clé de `current_rankings` inclut la date du classement : différentes dates peuvent être conservées, sans ajouter une copie quotidienne du même classement. En l’absence de résultats, les tables qui en dépendent restent intactes et la collecte des classements continue.
+
+<details>
+<summary>Les sept tables ITF</summary>
+
+| Table | Contenu |
+|---|---|
+| `players` | Informations sur les joueurs |
+| `player_statistics` | Statistiques des joueurs |
+| `current_rankings` | Classements obtenus par l’appel dédié |
+| `rankings_from_results` | Classements présents dans les réponses de résultats |
+| `tournaments` | Tournois |
+| `events` | Épreuves |
+| `matches` | Matchs |
+
+Une **épreuve** est une compétition au sein d’un tournoi. Par exemple : **Wimbledon → simple messieurs → un match de demi-finale**. Le double messieurs est une autre épreuve, avec son propre tableau.
+
+</details>
+
 ## Collaboration
 
 - **Nassim :** développement du pipeline.
@@ -58,9 +90,7 @@ Les besoins concernent le développement des athlètes, la haute performance et 
 
 ## Prochaines étapes
 
-Traiter les anomalies restantes et préciser les filtres et limites des analyses. Une correspondance entre identifiants ITF et WTA est en place, ainsi que les descriptions des tables et colonnes.
-
-L’extraction ITF a commencé. Le travail sur l’ATP dépend de l’accès aux données. Voir le [suivi et l'échéancier](suivi.md).
+Automatiser les contrôles de qualité ITF, confirmer les alertes et créer les tables dédupliquées de tournois, d’épreuves et de matchs. Prévoir aussi une relecture des résultats anciens pour récupérer leurs éventuelles corrections. Les [premiers résultats et le plan de fin de trimestre](suivi.md) détaillent l’avancement.
 
 **Présentation finale :** du 11 au 17 décembre 2026, en présentiel, pendant 25 minutes incluant les questions. Créneau à confirmer avec le superviseur.
 

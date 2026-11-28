@@ -4,21 +4,50 @@ title: Suivi du projet
 
 # Suivi du projet
 
-## Mise à jour du 18 novembre 2026
+## Mise à jour du 27 novembre 2026
 
-Ce point reprend les résultats WTA et l’avancement de l’extraction ITF.
+### Pipeline ITF déployé
+
+La collecte a commencé le **23 novembre 2026**. L’API donne accès uniquement aux joueurs canadiens, conformément au contrat. Le pipeline alimente sept tables BigQuery chaque nuit à 1 h (Toronto).
+
+### Premières validations
+
+- Deux contrôles de jointure ont conservé les volumes : **197 → 197** et **345 → 345**, sans multiplication des lignes.
+- Aucun doublon observé au premier chargement dans les contrôles réalisés.
+- Requêtes écrites pour vérifier les volumes, les doublons, les jointures et les descriptions manquantes. Leur automatisation reste à faire.
+- Descriptions ajoutées à partir du dictionnaire ITF v2.4.2. Une erreur de cette étape ne bloque pas le chargement.
+
+### Premières analyses
+
+| Observation | Résultat |
+|---|---|
+| Joueurs dans l’ensemble analysé | **1 103** |
+| WTN renseigné | **Environ 90 %**; tous les pros et tous les juniors sauf un |
+| Tennis de plage | WTN absent pour **27 joueurs sur 30** |
+| Date de naissance | **100 %**; utilisée avec les autres informations d’identité pour le rapprochement ITF / WTA |
+| Meilleur classement junior combiné | Renseigné pour **248 joueurs sur 372** |
+
+Le meilleur classement en carrière est fourni par l’ITF : il n’est pas recalculé à partir de la collecte récente. Les professionnels ont des champs de simple et de double; le tennis de plage, de double seulement. Ces classements ne sont donc pas directement comparables entre disciplines.
+
+### Points à terminer
+
+- Confirmer les alertes Cloud Monitoring ITF et automatiser les contrôles de qualité.
+- Vérifier la région réelle du dataset, encore notée « à confirmer » dans la configuration documentée.
+- Créer les tables dédupliquées de tournois, d’épreuves et de matchs.
+- Définir une relecture des résultats anciens : une correction après sept jours peut échapper à la collecte quotidienne, car l’API ne fournit pas de date de modification.
+- Consolider les analyses, la documentation et le rapport final.
+
+## Bilan WTA au 18 novembre 2026
+
+Le pipeline WTA est déployé; les points ci-dessous concernent ses vérifications.
 
 ### Réalisé
 
-- **Cloud Monitoring :** alerte par courriel en cas d’échec du job.
+- **Cloud Monitoring WTA :** alerte par courriel en cas d’échec du job.
 - **Idempotence :** deux exécutions successives, volumes inchangés et aucun doublon sur les clés naturelles dans le test réalisé.
 - **Pagination corrigée :** nouveau chargement historique, d’environ 488 000 à 2,6 millions de lignes dans `match_results`.
 - **Correspondance ITF / WTA :** liens trouvés uniques, sans ambiguïté observée. Cela ne garantit pas une correspondance pour chaque joueuse.
 - **Documentation :** descriptions des tables et colonnes.
-
-### Avancement ITF
-
-**L’extraction des données ITF a commencé**, conformément à l’échéancier de novembre.
 
 ### Difficulté principale : la pagination
 
@@ -45,11 +74,11 @@ L’API pouvait renvoyer une page vide avant la fin, remettre le nombre de pages
 
 | Période | Objectif |
 |---|---|
-| Novembre | Traiter les anomalies et définir les filtres d’analyse. Avancer sur l’historique ITF selon les accès. |
-| 30 novembre–11 décembre | ATP selon la licence, ou analyses avec les données disponibles. |
+| Fin novembre | Finaliser les validations ITF et préciser les limites des analyses. |
+| 30 novembre–11 décembre | Fiabiliser l’ITF, consolider les analyses WTA / ITF et préparer le rapport et la présentation. |
 | 11–17 décembre | Présentation finale en présentiel : 25 minutes, questions incluses. Créneau à confirmer. |
 | Date à confirmer | Remise du rapport final. |
 
 La présentation finale nécessite la présence du superviseur. Au moins trois créneaux de préférence doivent être proposés après vérification de ses disponibilités.
 
-**Accès externes :** une relance ITF est confirmée, sans réponse au 19 octobre. L’accès ATP dépend de la licence. Ces statuts restent à actualiser selon les retours des fournisseurs.
+**Accès externes :** l’ITF est désormais collectée dans le périmètre canadien autorisé. La collecte depuis le 23 novembre ne signifie pas qu’un historique complet a été obtenu. L’intégration ATP reste conditionnelle à l’accès aux données.
