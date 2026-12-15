@@ -79,6 +79,10 @@ Une **épreuve** est une compétition au sein d’un tournoi. Par exemple : **Wi
 
 </details>
 
+## Schémas des données
+
+Consulter les [tables ITF et WTA, leurs clés de rapprochement et les huit vues SQL](donnees.md). Les schémas distinguent les données des joueurs, les classements et les résultats de compétition.
+
 ## Collaboration
 
 - **Nassim :** développement du pipeline.

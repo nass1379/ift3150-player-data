@@ -18,6 +18,7 @@ repo_url = "https://github.com/nass1379/ift3150-player-data"
 
 nav = [
   { "Vue d'ensemble" = "index.md" },
+  { "Données" = "donnees.md" },
   { "Suivi" = "suivi.md" },
   { "Synthèse" = "synthese.md" },
   { "Références" = "references.md" },
